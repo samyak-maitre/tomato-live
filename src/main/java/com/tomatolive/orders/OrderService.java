@@ -3,6 +3,9 @@ package com.tomatolive.orders;
 import com.tomatolive.config.ApiException;
 import com.tomatolive.orders.OrderDtos.CreateOrderRequest;
 import com.tomatolive.orders.OrderDtos.OrderResponse;
+import com.tomatolive.dispatch.DispatchService;
+import com.tomatolive.tracking.TrackingStreamService;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -20,15 +23,21 @@ public class OrderService {
     private final OrderRepository orderRepository;
     private final IdempotencyKeyRepository idempotencyKeyRepository;
     private final Optional<DispatchTrigger> dispatchTrigger;
+    private final DispatchService dispatchService;
+private final TrackingStreamService trackingStreamService;
 
     public OrderService(
             OrderRepository orderRepository,
             IdempotencyKeyRepository idempotencyKeyRepository,
-            Optional<DispatchTrigger> dispatchTrigger
+            Optional<DispatchTrigger> dispatchTrigger,
+            @Lazy DispatchService dispatchService,
+        TrackingStreamService trackingStreamService
     ) {
         this.orderRepository = orderRepository;
         this.idempotencyKeyRepository = idempotencyKeyRepository;
         this.dispatchTrigger = dispatchTrigger;
+        this.dispatchService = dispatchService;
+        this.trackingStreamService = trackingStreamService;
     }
 
     @Transactional
@@ -127,13 +136,24 @@ public class OrderService {
         }
 
         order.setStatus(targetStatus);
-        orderRepository.save(order);
+        final OrderEntity savedOrder = orderRepository.save(order);
 
         if (targetStatus == OrderStatus.READY) {
-            dispatchTrigger.ifPresent(trigger -> trigger.onOrderReady(order.getId()));
+            dispatchTrigger.ifPresent(trigger -> trigger.onOrderReady(savedOrder.getId()));
         }
 
-        return OrderResponse.from(order);
+        if (savedOrder.getRiderId() != null
+                && (targetStatus == OrderStatus.DELIVERED || targetStatus == OrderStatus.CANCELLED)) {
+            dispatchService.releaseRiderCapacity(savedOrder.getRiderId());
+        }
+
+        trackingStreamService.publishOrderStatus(
+                savedOrder.getId(),
+                savedOrder.getStatus().name(),
+                savedOrder.getRiderId()
+        );
+
+        return OrderResponse.from(savedOrder);
     }
 
     private void enforceRoleAndOwnership(OrderEntity order, UUID actorId, String actorRole, OrderStatus targetStatus) {

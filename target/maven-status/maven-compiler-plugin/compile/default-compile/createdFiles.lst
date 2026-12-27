@@ -2,6 +2,7 @@ com\tomatolive\orders\OrderEntity.class
 com\tomatolive\payments\PaymentDtos$PaymentData.class
 com\tomatolive\payments\PaymentDtos$WebhookAckResponse.class
 com\tomatolive\location\LocationController.class
+com\tomatolive\tracking\TrackingStreamService.class
 com\tomatolive\eval\EvalDtos$BasicActor.class
 com\tomatolive\eval\EvalDtos$LatLng.class
 com\tomatolive\orders\IdempotencyKeyEntity.class
@@ -11,6 +12,7 @@ com\tomatolive\location\LocationDtos$LocationAckResponse.class
 com\tomatolive\location\LocationDtos$NearbyRidersResponse.class
 com\tomatolive\orders\OrderController.class
 com\tomatolive\auth\JwtService.class
+com\tomatolive\tracking\TrackingController.class
 com\tomatolive\dispatch\DispatchOfferRepository.class
 com\tomatolive\db\Role.class
 com\tomatolive\dispatch\DispatchService.class

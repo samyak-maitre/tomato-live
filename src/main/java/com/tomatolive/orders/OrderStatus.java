@@ -17,7 +17,10 @@ public enum OrderStatus {
 
     private static final Map<OrderStatus, Set<OrderStatus>> ALLOWED_TRANSITIONS = Map.of(
             PLACED, Set.of(ACCEPTED, CANCELLED),
-            ACCEPTED, Set.of(READY, CANCELLED),
+            ACCEPTED, Set.of(PREPARING, READY, DISPATCHING, CANCELLED),
+            PREPARING, Set.of(READY, DISPATCHING, CANCELLED),
+            DISPATCHING, Set.of(ASSIGNED, CANCELLED),
+            ASSIGNED, Set.of(PICKED_UP, CANCELLED),
             READY, Set.of(PICKED_UP, CANCELLED),
             PICKED_UP, Set.of(DELIVERED),
             DELIVERED, Set.of(),

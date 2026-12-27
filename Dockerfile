@@ -2,9 +2,11 @@
 FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /app
 
+RUN printf '%s' '<settings><mirrors><mirror><id>google-central</id><mirrorOf>central</mirrorOf><url>https://maven-central.storage-download.googleapis.com/maven2/</url></mirror></mirrors></settings>' > settings.xml
+
 COPY pom.xml .
 COPY src ./src
-RUN mvn -q -B -DskipTests package
+RUN mvn -s settings.xml -q -B -DskipTests package
 
 # ---- Runtime stage ----
 FROM eclipse-temurin:21-jre-alpine AS runtime

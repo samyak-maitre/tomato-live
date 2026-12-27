@@ -6,10 +6,14 @@ import java.util.Set;
 public enum OrderStatus {
     PLACED,
     ACCEPTED,
+    PREPARING,
+    DISPATCHING,
+    ASSIGNED,
     READY,
     PICKED_UP,
     DELIVERED,
     CANCELLED;
+
 
     private static final Map<OrderStatus, Set<OrderStatus>> ALLOWED_TRANSITIONS = Map.of(
             PLACED, Set.of(ACCEPTED, CANCELLED),
